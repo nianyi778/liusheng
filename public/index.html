@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>留声</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F1EBE1; --paper:#FBF7F0; --ink:#34302A; --muted:#938A7C;
+    --line:#E4DBCC; --ember:#C0703B; --ember-soft:#EADBC8;
+    --them:#FFFFFF; --me:#E7D6C1;
+    --serif:'Noto Serif SC','Songti SC',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    display:flex; justify-content:center; -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    width:100%; max-width:480px; height:100dvh; background:var(--paper);
+    display:flex; flex-direction:column; box-shadow:0 0 60px rgba(80,60,40,.10);
+  }
+  header{
+    padding:20px 22px 14px; border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .brand{font-family:var(--serif); font-weight:700; font-size:22px; letter-spacing:.12em}
+  .brand em{color:var(--ember); font-style:normal}
+  .sub{font-size:12px; color:var(--muted); margin-left:auto}
+  main{flex:1; overflow-y:auto; padding:18px}
+
+  /* 采集面板 */
+  .collect{display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:26px; gap:6px}
+  .count{font-family:var(--serif); font-size:15px; color:var(--muted)}
+  .count b{font-size:40px; color:var(--ember); font-weight:700; display:block; line-height:1.2}
+  .hint{font-size:13px; color:var(--muted); max-width:300px; line-height:1.7; margin:6px 0 18px}
+  .who{font-family:var(--serif); font-size:15px; margin:8px 0 10px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:20px}
+  .chip{
+    padding:7px 15px; border:1px solid var(--line); border-radius:999px; background:#fff;
+    font-size:14px; cursor:pointer; transition:.15s; color:var(--ink);
+  }
+  .chip small{color:var(--muted); margin-left:4px}
+  .chip.on{background:var(--ember); color:#fff; border-color:var(--ember)}
+  .btn{
+    padding:13px 30px; border:none; border-radius:999px; background:var(--ember); color:#fff;
+    font-size:15px; font-family:var(--serif); letter-spacing:.05em; cursor:pointer; transition:.15s;
+    box-shadow:0 6px 18px rgba(192,112,59,.28);
+  }
+  .btn:disabled{opacity:.5; cursor:default; box-shadow:none}
+  .btn.ghost{background:transparent; color:var(--muted); box-shadow:none; font-size:13px; padding:8px}
+  .preview{
+    margin-top:22px; width:100%; text-align:left; font-size:12.5px; color:var(--muted);
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    max-height:38vh; overflow:auto; line-height:1.7; white-space:pre-wrap; display:none;
+  }
+
+  /* 对话 */
+  .persona-bar{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 15px;
+    margin-bottom:14px; cursor:pointer;
+  }
+  .persona-bar .nm{font-family:var(--serif); font-size:16px}
+  .persona-bar .rel{font-size:12px; color:var(--muted); margin-left:6px}
+  .persona-bar .detail{font-size:12.5px; color:var(--muted); line-height:1.7; margin-top:8px; display:none}
+  .persona-bar.open .detail{display:block}
+  .msg{display:flex; margin:10px 0; animation:rise .3s ease}
+  @keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1}}
+  .msg .b{max-width:74%; padding:10px 14px; border-radius:16px; font-size:15px; line-height:1.6; white-space:pre-wrap}
+  .msg.them .b{background:var(--them); border:1px solid var(--line); border-top-left-radius:5px}
+  .msg.me{justify-content:flex-end}
+  .msg.me .b{background:var(--me); border-top-right-radius:5px}
+  .typing{font-size:13px; color:var(--muted); font-style:italic; margin:8px 2px}
+
+  footer{padding:12px 14px; border-top:1px solid var(--line); display:flex; gap:8px; align-items:flex-end}
+  textarea{
+    flex:1; resize:none; border:1px solid var(--line); border-radius:20px; padding:11px 15px;
+    font-size:15px; font-family:var(--sans); max-height:120px; background:#fff; color:var(--ink); outline:none;
+  }
+  textarea:focus{border-color:var(--ember)}
+  .send{border:none; background:var(--ember); color:#fff; width:44px; height:44px; border-radius:50%; font-size:18px; cursor:pointer; flex:0 0 auto}
+  .send:disabled{opacity:.4}
+  .empty{text-align:center; color:var(--muted); font-size:13px; margin-top:30px; line-height:1.8}
+  .warn{background:#FBEEE4; color:#9A5A2C; font-size:12px; padding:8px 12px; border-radius:10px; margin-bottom:12px; text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="brand">留<em>声</em></span>
+    <span class="sub" id="sub">连接中…</span>
+  </header>
+  <main id="main"><div class="empty">正在读取…</div></main>
+  <footer id="footer" style="display:none">
+    <textarea id="input" rows="1" placeholder="和 TA 说点什么…"></textarea>
+    <button class="send" id="send">↑</button>
+  </footer>
+</div>
+
+<script>
+const $ = (s)=>document.querySelector(s);
+let state=null, target=null, sending=false, modeling=false, authPrompting=false;
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, opts={}){
+  opts.headers = Object.assign({'x-access-code': localStorage.getItem('ls_code')||''}, opts.headers);
+  let r;
+  try { r = await fetch('/api'+path, opts); } catch(e){ throw new Error('连不上服务'); }
+  if(r.status===401){
+    if(!authPrompting){
+      authPrompting=true;
+      const c = prompt('输入访问码（服务器 .env 里的 ACCESS_CODE）');
+      authPrompting=false;
+      if(c){ localStorage.setItem('ls_code', c); opts.headers['x-access-code']=c; r = await fetch('/api'+path, opts); }
+    }
+    if(r.status===401) throw new Error('访问码不对');
+  }
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || ('HTTP '+r.status));
+  return j;
+}
+
+async function refresh(){
+  try { state = await api('/status'); }
+  catch(e){ $('#sub').textContent = e.message; return; }
+  $('#sub').textContent = state.hasPersona ? '已复刻' : `已收集 ${state.count} 条`;
+  if(!modeling) render(); // 建模进行中别重建面板，否则会把按钮/选中态刷回去
+}
+
+function render(){
+  const main = $('#main');
+  if(state.hasPersona){ renderChat(); $('#footer').style.display='flex'; return; }
+  $('#footer').style.display='none';
+  const sp = state.speakers || [];
+  const pullWarn = state.lastPull && state.lastPull.error ? `<div class="warn">上次拉取出错：${esc(state.lastPull.error)}</div>` : '';
+  main.innerHTML = `
+    ${!state.ready ? '<div class="warn">建模模型还没配好，先在 .env 填 LLM_MODELING_*</div>' : ''}
+    ${pullWarn}
+    <div class="collect">
+      <div class="count"><b>${state.count}</b>条记录已收到</div>
+      <div class="hint">把和 TA 的聊天记录，用微信「合并转发」发给客服。发完点下面开始复刻。</div>
+      ${sp.length>=2 ? `<div class="who">你想让谁陪你？</div>
+        <div class="chips" id="chips">
+          ${sp.map(s=>`<span class="chip${decodeURIComponent(target||'')===s.name?' on':''}" data-n="${encodeURIComponent(s.name)}">${esc(s.name)}<small>${s.count}</small></span>`).join('')}
+        </div>`:''}
+      <button class="btn" id="model" ${(state.count&&state.ready)?'':'disabled'}>${state.count?'开始复刻 TA':'等待记录…'}</button>
+      <button class="btn ghost" id="peek">看看收到了什么</button>
+      <div class="preview" id="preview"></div>
+      <button class="btn ghost" id="refresh">刷新</button>
+    </div>`;
+
+  if(sp.length>=2){
+    main.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+      main.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      c.classList.add('on'); target = c.dataset.n; // 存 encoded，render 时对比 decode
+    });
+  }
+  $('#refresh').onclick = refresh;
+  $('#peek').onclick = async ()=>{
+    const pv = $('#preview');
+    if(pv.style.display==='block'){ pv.style.display='none'; return; }
+    try { const d = await api('/messages'); pv.textContent = d.tail.map(m=>`${m.sender?m.sender+': ':''}${m.text}`).join('\n') || '（还没有内容）'; }
+    catch(e){ pv.textContent = '读取失败：'+e.message; }
+    pv.style.display='block';
+  };
+  $('#model').onclick = doModel;
+}
+
+async function doModel(){
+  const btn = $('#model'); btn.disabled=true; btn.textContent='正在读懂 TA 的说话方式…';
+  modeling=true;
+  try { await api('/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:target?decodeURIComponent(target):null})}); }
+  catch(e){ alert('建模失败：'+e.message); modeling=false; btn.disabled=false; btn.textContent='开始复刻 TA'; return; }
+  modeling=false; chatCache=null; await refresh();
+}
+
+let chatCache = null;
+async function renderChat(){
+  const main = $('#main');
+  const p = state.persona || {};
+  if(chatCache===null){ try { chatCache = (await api('/chat')).history || []; } catch(e){ chatCache=[]; } }
+  main.innerHTML = `
+    <div class="persona-bar" id="pbar">
+      <span class="nm">${esc(p.name||'TA')}</span><span class="rel">${esc(p.relationship||'')}</span>
+      <span id="remodel" style="float:right;font-size:12px;color:var(--muted);cursor:pointer">重新复刻</span>
+      <div class="detail">${esc(p.summary||'')}<br><br><em>${esc(p.fidelity_note||'')}</em></div>
+    </div>
+    <div id="stream">${chatCache.length?'':'<div class="empty">TA 已经在这里了。<br>说句话试试——像不像，你一聊就知道。</div>'}</div>`;
+  $('#pbar').onclick = ()=>$('#pbar').classList.toggle('open');
+  $('#remodel').onclick = async (e)=>{
+    e.stopPropagation();
+    if(!confirm('重新复刻会清掉当前人设和对话（不删已采集的记录），用最新记录重建。继续？')) return;
+    try{ await api('/reset',{method:'POST'}); }catch(err){ alert(err.message); return; }
+    chatCache=null; modeling=false; target=null; await refresh();
+  };
+  const stream = $('#stream');
+  chatCache.forEach(m=>stream.appendChild(bubble(m.role==='assistant'?'them':'me', m.content)));
+  scroll();
+}
+function bubble(side, text){
+  const d=document.createElement('div'); d.className='msg '+side;
+  const b=document.createElement('div'); b.className='b'; b.textContent=text; // textContent 天然防 XSS
+  d.appendChild(b); return d;
+}
+function scroll(){ const m=$('#main'); m.scrollTop=m.scrollHeight; }
+
+async function send(){
+  const inp=$('#input'); const text=inp.value.trim();
+  if(!text||sending) return;
+  sending=true; inp.value=''; inp.style.height='auto';
+  const stream=$('#stream'); const em=stream.querySelector('.empty'); if(em) em.remove();
+  stream.appendChild(bubble('me',text)); scroll();
+  const t=document.createElement('div'); t.className='typing'; t.textContent='对方正在输入…'; stream.appendChild(t); scroll();
+  try {
+    const r = await api('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    t.remove();
+    // 拆成几条短消息，像真人连发
+    const parts = (r.reply||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!parts.length) parts.push('…');
+    for(let i=0;i<parts.length;i++){
+      if(i) await new Promise(z=>setTimeout(z,450));
+      stream.appendChild(bubble('them',parts[i])); scroll();
+    }
+    chatCache.push({role:'user',content:text},{role:'assistant',content:r.reply});
+  } catch(e){ t.remove(); stream.appendChild(bubble('them','（出错了：'+e.message+'）')); }
+  finally { sending=false; scroll(); }
+}
+
+$('#send').onclick=send;
+$('#input').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
+$('#input').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.style.height=e.target.scrollHeight+'px'; });
+
+refresh();
+// 未建模时轮询采集进度（建模中 refresh 内部会跳过 render）
+setInterval(()=>{ if(state && !state.hasPersona) refresh(); }, 4000);
+</script>
+</body>
+</html>

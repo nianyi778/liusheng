@@ -1,0 +1,15 @@
+{
+  "name": "liusheng",
+  "version": "0.1.0",
+  "description": "留声 · 用真实聊天记录复刻「TA」，在网页上和 TA 对话",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}
